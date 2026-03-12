@@ -2,13 +2,14 @@ using System.Collections;
 using System.Data;
 using Microsoft.Data.SqlClient;
 using System.Data.Common;
+using System.Collections.Generic;
 
 namespace CoreApplikation_EldenRing
 {
     public partial class MainForm : Form
     {
         public string DB_Connection = "Server=DESKTOP-8A86NET;Database=EldenRing;Integrated Security=true;TrustServerCertificate=true";
-
+        private DataView currentView;
 
         public MainForm()
         {
@@ -61,39 +62,62 @@ namespace CoreApplikation_EldenRing
                     SqlCommand cmd;
                     DataTable table = new DataTable();
 
-                    
+
                     if (selected == "Enemies")
                     {
-                        string queryEnemies = "SELECT e.enemy_name, l.location_name, e.base_hp, e.base_runes, region_name " +
+                        string queryEnemies = "SELECT e.enemy_name, l.location_name, e.base_hp, e.base_runes, r.region_name " +
                             "FROM Enemy e " +
                             "JOIN MapLocation l ON e.location_id = l.location_id " +
                             "JOIN Region r ON l.region_id = r.region_id";
 
                         cmd = new SqlCommand(queryEnemies, connection);
-                        cmd.CommandType = CommandType.Text; 
+                        cmd.CommandType = CommandType.Text;
                     }
-                    
+
                     else if (selected == "Bosses")
                     {
-                        string queryBosses = "SELECT * FROM Boss";
+                        string queryBosses = "SELECT b.boss_name, l.location_name, r.region_name " +
+                            "FROM Boss b " +
+                            "JOIN MapLocation l ON b.location_id = l.location_id " +
+                            "JOIN Region r ON l.region_id = r.region_id";
                         cmd = new SqlCommand(queryBosses, connection);
                         cmd.CommandType = CommandType.Text;
                     }
-                    
+
                     else if (selected == "Regions")
                     {
-                        string queryRegions = "SELECT * FROM Region";
+                        string queryRegions = "SELECT region_name, region_description " +
+                            "FROM Region";
                         cmd = new SqlCommand(queryRegions, connection);
-                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandType = CommandType.Text;
+                    }
+                    else if (selected == "Items")
+                    {
+                        string queryItems = "SELECT item_name, item_description, item_type, item_weight, sell_value FROM Items";
+
+                        cmd = new SqlCommand(queryItems, connection);
+                        cmd.CommandType = CommandType.Text;
+                        
+                    }
+                    else if (selected == "Boss Drops")
+                    {
+                        string queryBoss_Drops = "SELECT b.boss_name, i.item_name, d.drop_type " +
+                            "FROM Boss_Drops d " +
+                            "JOIN Boss b ON b.boss_id = d.boss_id " +
+                            "JOIN items i ON i.item_id = d.item_id";
+                        cmd = new SqlCommand(queryBoss_Drops, connection);
+                        cmd.CommandType = CommandType.Text;
                     }
                     else
                     {
-                        return; 
+                        return;
                     }
 
                     SqlDataAdapter adapter = new SqlDataAdapter(cmd);
                     adapter.Fill(table);
-                    dataGridView1.DataSource = table;
+
+                    currentView = new DataView(table);
+                    dataGridView1.DataSource = currentView;
                 }
                 catch (Exception ex)
                 {
@@ -104,49 +128,24 @@ namespace CoreApplikation_EldenRing
 
         private void textBox1_TextChanged(object sender, EventArgs e)
         {
+            if (currentView == null) return;
+
             string searchText = textBox1.Text.ToLower();
 
-            // No search? Show everything
-            if (string.IsNullOrEmpty(searchText))
+            if (string.IsNullOrWhiteSpace(searchText))
             {
-                foreach (DataGridViewRow row in dataGridView1.Rows)
-                {
-                    if (!row.IsNewRow) row.Visible = true;
-                }
+                currentView.RowFilter = "";
                 return;
             }
 
-            foreach (DataGridViewRow row in dataGridView1.Rows)
+            List<string> filters = new List<string>();
+
+            foreach (DataColumn column in currentView.Table.Columns)
             {
-                if (row.IsNewRow) continue;
-
-                bool matchFound = false;
-
-                // Check every cell in the row
-                foreach (DataGridViewCell cell in row.Cells)
-                {
-                    if (cell.Value == null) continue;
-
-                    string cellText = cell.Value.ToString().ToLower();
-
-                    // Exact or partial match
-                    if (cellText.Contains(searchText))
-                    {
-                        matchFound = true;
-                        break;
-                    }
-
-                    // Fuzzy match using LevenshteinDistance
-                    // Allow distance <=2 for minor typos
-                    if (LevenshteinDistance(searchText, cellText) <= 2)
-                    {
-                        matchFound = true;
-                        break;
-                    }
-                }
-
-                row.Visible = matchFound;
+                filters.Add($"CONVERT([{column.ColumnName}], 'System.String') LIKE '%{searchText}%'");
             }
+
+            currentView.RowFilter = string.Join(" OR ", filters);
         }
 
         public static int LevenshteinDistance(string s, string t)
@@ -174,5 +173,6 @@ namespace CoreApplikation_EldenRing
 
             return d[s.Length, t.Length];
         }
+
     }
 }

@@ -33,15 +33,16 @@ namespace CoreApplikation_EldenRing
             dataGridView1 = new DataGridView();
             comboBox1 = new ComboBox();
             textBox1 = new TextBox();
+            label1 = new Label();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             SuspendLayout();
             // 
             // dataGridView1
             // 
             dataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridView1.Location = new Point(1, 282);
+            dataGridView1.Location = new Point(213, 289);
             dataGridView1.Name = "dataGridView1";
-            dataGridView1.Size = new Size(975, 254);
+            dataGridView1.Size = new Size(550, 247);
             dataGridView1.TabIndex = 1;
             dataGridView1.CellContentClick += dataGridView1_CellContentClick;
             // 
@@ -49,7 +50,7 @@ namespace CoreApplikation_EldenRing
             // 
             comboBox1.FormattingEnabled = true;
             comboBox1.Items.AddRange(new object[] { "Enemies", "Bosses", "Regions", "Items", "Boss Drops" });
-            comboBox1.Location = new Point(430, 94);
+            comboBox1.Location = new Point(425, 156);
             comboBox1.Name = "comboBox1";
             comboBox1.Size = new Size(121, 23);
             comboBox1.TabIndex = 2;
@@ -57,17 +58,27 @@ namespace CoreApplikation_EldenRing
             // 
             // textBox1
             // 
-            textBox1.Location = new Point(333, 44);
+            textBox1.Location = new Point(332, 91);
             textBox1.Name = "textBox1";
             textBox1.Size = new Size(317, 23);
             textBox1.TabIndex = 3;
             textBox1.TextChanged += textBox1_TextChanged;
+            // 
+            // label1
+            // 
+            label1.AutoSize = true;
+            label1.Location = new Point(469, 138);
+            label1.Name = "label1";
+            label1.Size = new Size(38, 15);
+            label1.TabIndex = 4;
+            label1.Text = "Select";
             // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(976, 537);
+            Controls.Add(label1);
             Controls.Add(textBox1);
             Controls.Add(comboBox1);
             Controls.Add(dataGridView1);
@@ -80,9 +91,10 @@ namespace CoreApplikation_EldenRing
         }
 
         #endregion
-        private DataView currentView;
+      
         private DataGridView dataGridView1;
         private ComboBox comboBox1;
         private TextBox textBox1;
+        private Label label1;
     }
 }
